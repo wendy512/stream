@@ -13,8 +13,11 @@
 
 package io.github.stream.kafka.sink;
 
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -25,7 +28,6 @@ import org.apache.kafka.common.serialization.StringSerializer;
 
 import io.github.stream.core.Message;
 import io.github.stream.core.configuration.ConfigContext;
-import io.github.stream.core.message.MessageHeaders;
 import io.github.stream.core.sink.AbstractSink;
 import lombok.extern.slf4j.Slf4j;
 
@@ -60,21 +62,46 @@ public class KafkaSink extends AbstractSink<Object> {
     @Override
     public void process(List<Message<Object>> messages) {
         for (Message<Object> message : messages) {
-            MessageHeaders headers = message.getHeaders();
-            String topic = headers.getString("topic");
-            Object key = headers.get("key");
+            // MessageHeaders不可变，复制后通过remove提取topic、key、partition，剩余作为自定义header
+            Map<String, Object> headers = new HashMap<>(message.getHeaders());
+            String topic = Objects.toString(headers.remove("topic"), null);
+            Object key = headers.remove("key");
             Integer partition = MapUtils.getInteger(headers, "partition");
+            headers.remove("partition");
             Object payload = message.getPayload();
             if (StringUtils.isBlank(topic)) {
                 continue;
             }
 
-            send(topic, partition, key, payload);
+            send(topic, partition, key, payload, headers);
         }
     }
 
-    public void send(String topic, Integer partition, Object key, Object payload) {
-        ProducerRecord record = new ProducerRecord(topic, partition, key, payload);
+    public void send(String topic, Integer partition, Object key, Object payload, Map<String, Object> headers) {
+        ProducerRecord record;
+        if (key == null && partition == null) {
+            // key、partition均为空，只指定topic和消息体
+            record = new ProducerRecord(topic, payload);
+        } else if (key == null) {
+            // key为空、partition不为空，发送到指定分区
+            record = new ProducerRecord(topic, partition, null, payload);
+        } else if (partition == null) {
+            // partition为空、key不为空，由key决定分区
+            record = new ProducerRecord(topic, key, payload);
+        } else {
+            // key、partition均不为空，指定分区并携带key
+            record = new ProducerRecord(topic, partition, key, payload);
+        }
+
+        // 剩余header作为自定义header写入，byte[]直接使用，其他类型转为UTF-8字节
+        headers.forEach((name, value) -> {
+            if (value != null) {
+                byte[] bytes = value instanceof byte[] ? (byte[]) value
+                        : value.toString().getBytes(StandardCharsets.UTF_8);
+                record.headers().add(name, bytes);
+            }
+        });
+
         kafkaProducer.send(record);
     }
 }

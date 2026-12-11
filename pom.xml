@@ -23,7 +23,7 @@
     <url>https://github.com/wendy512/stream</url>
 
     <properties>
-        <revision>2.0.0</revision>
+        <revision>2.0.1</revision>
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
         <maven.test.skip>true</maven.test.skip>
