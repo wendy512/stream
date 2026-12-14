@@ -3,7 +3,7 @@ package io.github.stream.pulsar.source;
 import java.util.*;
 import java.util.regex.Pattern;
 
-import org.apache.commons.lang3.StringUtils;
+import cn.hutool.core.util.StrUtil;
 import org.apache.pulsar.client.api.*;
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
@@ -113,14 +113,14 @@ public class PulsarSource  extends AbstractSource<String> {
 
         // add topicsPattern
         String topicsPattern = (String) config.get("topicsPattern");
-        if (StringUtils.isNotBlank(topicsPattern)) {
+        if (StrUtil.isNotBlank(topicsPattern)) {
             Pattern allTopicsInNamespace = Pattern.compile(topicsPattern);
             consumerConfig.put("topicsPattern", allTopicsInNamespace);
         }
 
         // add subscriptionType
         String subscriptionType = (String) config.get("subscriptionType");
-        if (StringUtils.isNotBlank(subscriptionType)) {
+        if (StrUtil.isNotBlank(subscriptionType)) {
             String lowerCase = subscriptionType.toLowerCase();
             switch (lowerCase) {
                 case "exclusive":
@@ -140,7 +140,7 @@ public class PulsarSource  extends AbstractSource<String> {
 
         // add cryptoFailureAction
         String cryptoFailureAction = (String) config.get("cryptoFailureAction");
-        if (StringUtils.isNotBlank(cryptoFailureAction)) {
+        if (StrUtil.isNotBlank(cryptoFailureAction)) {
             String lowerCase = subscriptionType.toLowerCase();
             switch (lowerCase) {
                 case "fail":
@@ -166,7 +166,7 @@ public class PulsarSource  extends AbstractSource<String> {
 
         // add subscriptionInitialPosition
         String subscriptionInitialPosition = (String) config.get("subscriptionInitialPosition");
-        if (StringUtils.isNotBlank(subscriptionInitialPosition)) {
+        if (StrUtil.isNotBlank(subscriptionInitialPosition)) {
             String lowerCase = subscriptionInitialPosition.toLowerCase();
             switch (lowerCase) {
                 case "latest":
@@ -179,7 +179,7 @@ public class PulsarSource  extends AbstractSource<String> {
         }
         // add regexSubscriptionMode
         String regexSubscriptionMode = (String) config.get("regexSubscriptionMode");
-        if (StringUtils.isNotBlank(regexSubscriptionMode)) {
+        if (StrUtil.isNotBlank(regexSubscriptionMode)) {
             String lowerCase = regexSubscriptionMode.toLowerCase();
             switch (lowerCase) {
                 case "persistentonly":

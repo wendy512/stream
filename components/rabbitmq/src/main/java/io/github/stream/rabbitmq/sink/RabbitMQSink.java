@@ -23,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.concurrent.locks.ReentrantLock;
 
-import org.apache.commons.lang3.StringUtils;
+import cn.hutool.core.util.StrUtil;
 
 import com.rabbitmq.client.AMQP;
 import com.rabbitmq.client.BuiltinExchangeType;
@@ -79,18 +79,18 @@ public class RabbitMQSink extends AbstractSink<Object> {
     public void send(Message message) {
         MessageHeaders headers = message.getHeaders();
         String exchange = headers.getString("exchange");
-        if (StringUtils.isBlank(exchange)) {
+        if (StrUtil.isBlank(exchange)) {
             throw new IllegalArgumentException("Message header exchange cannot be empty");
         }
 
         String queue = headers.getString("queue");
-        if (StringUtils.isBlank(queue)) {
+        if (StrUtil.isBlank(queue)) {
             throw new IllegalArgumentException("Message header queue cannot be empty");
         }
         Set<String> queues = new ConcurrentSkipListSet<>();
         queues.addAll(Arrays.asList(queue.split(",")));
 
-        String routingKey = headers.getString("routingKey", StringUtils.EMPTY);
+        String routingKey = headers.getString("routingKey", StrUtil.EMPTY);
         AMQP.BasicProperties props = (AMQP.BasicProperties) headers.get("props");
         Object payload = message.getPayload();
         byte[] body;

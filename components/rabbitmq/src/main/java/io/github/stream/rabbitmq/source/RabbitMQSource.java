@@ -16,7 +16,7 @@ package io.github.stream.rabbitmq.source;
 import java.io.IOException;
 import java.util.Map;
 
-import org.apache.commons.collections4.MapUtils;
+import cn.hutool.core.map.MapUtil;
 import org.springframework.util.Assert;
 
 import com.rabbitmq.client.*;
@@ -71,12 +71,12 @@ public class RabbitMQSource extends AbstractSource {
         exchangeQueueBind.forEach((exchange,info) -> {
 
             Map infoMap = (Map) info;
-            String queue = MapUtils.getString(infoMap, "queue");
+            String queue = MapUtil.getStr(infoMap, "queue");
             Assert.hasText(queue, String.format("Exchange %s queue is empty", exchange));
-            String routingKey = MapUtils.getString(infoMap, "routingKey");
+            String routingKey = MapUtil.getStr(infoMap, "routingKey");
             String[] queues = queue.split(",");
 
-            boolean autoAck = MapUtils.getBooleanValue(infoMap, "autoAck", true);
+            boolean autoAck = MapUtil.getBool(infoMap, "autoAck", true);
 
             try {
                 channel.exchangeDeclare(exchange, BuiltinExchangeType.FANOUT);

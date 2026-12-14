@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import org.apache.commons.lang3.StringUtils;
+import cn.hutool.core.util.StrUtil;
 
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
@@ -83,7 +83,7 @@ public final class RabbitMqStateConfigure implements Configurable {
     private ConnectionFactory createConnectionFactory(ConfigContext context) {
         BaseProperties properties = context.getInstance();
         String host = properties.getString("host");
-        if (StringUtils.isBlank(host)) {
+        if (StrUtil.isBlank(host)) {
             throw new IllegalArgumentException("RabbitMQ host cannot be empty");
         }
 

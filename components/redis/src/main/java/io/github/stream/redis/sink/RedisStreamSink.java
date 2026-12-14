@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.apache.commons.lang3.StringUtils;
+import cn.hutool.core.util.StrUtil;
 import org.redisson.api.RTopic;
 
 import io.github.stream.core.Message;
@@ -38,7 +38,7 @@ public class RedisStreamSink extends AbstractSink<Object> {
         for (Message message : messages) {
             String topic = message.getHeaders().getString(Constants.TOPIC_KEY);
             Object payload = message.getPayload();
-            if (StringUtils.isBlank(topic)) {
+            if (StrUtil.isBlank(topic)) {
                 continue;
             }
 

@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManagerFactory;
 
-import org.apache.commons.lang3.StringUtils;
+import cn.hutool.core.util.StrUtil;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -108,12 +108,12 @@ public final class MqttStateConfigure implements Configurable {
         MqttConnectOptions options = createOptions(properties);
 
         String host = properties.getString(OPTIONS_HOST);
-        if (StringUtils.isBlank(host)) {
+        if (StrUtil.isBlank(host)) {
             throw new IllegalArgumentException("MQTT host cannot be empty");
         }
 
         String clientId = context.getConfig().getString(OPTIONS_CLIENT_ID);
-        if (StringUtils.isBlank(clientId)) {
+        if (StrUtil.isBlank(clientId)) {
             clientId = UUID.fastUUID().toString(true);
         }
 
@@ -145,10 +145,10 @@ public final class MqttStateConfigure implements Configurable {
         options.setKeepAliveInterval(keepAlive);
         options.setCleanSession(cleanSession);
         options.setAutomaticReconnect(autoReconnect);
-        if (StringUtils.isNotBlank(username)) {
+        if (StrUtil.isNotBlank(username)) {
             options.setUserName(username);
         }
-        if (StringUtils.isNotBlank(password)) {
+        if (StrUtil.isNotBlank(password)) {
             options.setPassword(password.toCharArray());
         }
 

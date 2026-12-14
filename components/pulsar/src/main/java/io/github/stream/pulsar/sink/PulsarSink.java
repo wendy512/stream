@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.lang3.StringUtils;
+import cn.hutool.core.util.StrUtil;
 import org.apache.pulsar.client.api.*;
 import org.apache.pulsar.shade.org.apache.avro.data.Json;
 import org.springframework.util.Assert;
@@ -51,7 +51,7 @@ public class PulsarSink extends AbstractSink<Object> {
 
         // add messageRoutingMode
         String messageRoutingMode = (String) config.get("messageRoutingMode");
-        if (StringUtils.isNotBlank(messageRoutingMode)) {
+        if (StrUtil.isNotBlank(messageRoutingMode)) {
             String lowerCase = messageRoutingMode.toLowerCase();
             switch (lowerCase) {
                 case "roundrobinpartition":
@@ -68,7 +68,7 @@ public class PulsarSink extends AbstractSink<Object> {
 
         // add hashingScheme
         String hashingScheme = (String) config.get("hashingScheme");
-        if (StringUtils.isNotBlank(hashingScheme)) {
+        if (StrUtil.isNotBlank(hashingScheme)) {
             String lowerCase = hashingScheme.toLowerCase();
             switch (lowerCase) {
                 case "javastringhash":
@@ -82,7 +82,7 @@ public class PulsarSink extends AbstractSink<Object> {
 
         // add cryptoFailureAction
         String cryptoFailureAction = (String) config.get("cryptoFailureAction");
-        if (StringUtils.isNotBlank(cryptoFailureAction)) {
+        if (StrUtil.isNotBlank(cryptoFailureAction)) {
             String lowerCase = cryptoFailureAction.toLowerCase();
             switch (lowerCase) {
                 case "fail":
@@ -96,7 +96,7 @@ public class PulsarSink extends AbstractSink<Object> {
 
         // add compressionType
         String compressionType = (String) config.get("compressionType");
-        if (StringUtils.isNotBlank(compressionType)) {
+        if (StrUtil.isNotBlank(compressionType)) {
             String lowerCase = compressionType.toLowerCase();
             switch (lowerCase) {
                 case "lz4":
@@ -133,7 +133,7 @@ public class PulsarSink extends AbstractSink<Object> {
             String sendType = message.getHeaders().getString("sendType");
             Object payload = message.getPayload();
             try {
-                if (StringUtils.isNotBlank(sendType) && sendType.equalsIgnoreCase("async")) {
+                if (StrUtil.isNotBlank(sendType) && sendType.equalsIgnoreCase("async")) {
                     pulsarProducer.sendAsync(Json.toString(payload).getBytes(StandardCharsets.UTF_8));
                 } else {
                     pulsarProducer.send(Json.toString(payload).getBytes(StandardCharsets.UTF_8));

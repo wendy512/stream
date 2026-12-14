@@ -21,7 +21,7 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.apache.commons.lang3.StringUtils;
+import cn.hutool.core.util.StrUtil;
 
 import com.lmax.disruptor.LiteBlockingWaitStrategy;
 import com.lmax.disruptor.dsl.Disruptor;
@@ -94,7 +94,7 @@ public class DefaultConfigurationProvider implements ConfigurationProvider {
             }
 
             String channelName = properties.getChannel();
-            if (StringUtils.isBlank(channelName)) {
+            if (StrUtil.isBlank(channelName)) {
                 throw new StreamException("Source '" + name + "' channelName cannot be empty ");
             }
 

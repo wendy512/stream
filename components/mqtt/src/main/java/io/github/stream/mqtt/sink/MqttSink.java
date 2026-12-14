@@ -16,7 +16,7 @@ package io.github.stream.mqtt.sink;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-import org.apache.commons.lang3.StringUtils;
+import cn.hutool.core.util.StrUtil;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
@@ -48,7 +48,7 @@ public class MqttSink extends AbstractSink<String> {
         for (Message<String> message : messages) {
             String topic = message.getHeaders().getString(MqttStateConfigure.OPTIONS_TOPIC);
             String payload = message.getPayload();
-            if (StringUtils.isBlank(topic)) {
+            if (StrUtil.isBlank(topic)) {
                 continue;
             }
 

@@ -14,19 +14,17 @@
 package io.github.stream.kafka.source;
 
 import java.time.Duration;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.Map;
+import java.util.*;
 
-import org.apache.commons.collections4.MapUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.common.header.Header;
 import org.apache.kafka.common.serialization.StringDeserializer;
 
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
 import io.github.stream.core.AbstractAutoRunnable;
 import io.github.stream.core.Message;
 import io.github.stream.core.configuration.ConfigContext;
@@ -58,7 +56,7 @@ public class KafkaSource extends AbstractSource {
     @Override
     public void configure(ConfigContext context) {
         String topic = context.getConfig().getString("topic");
-        if (StringUtils.isBlank(topic)) {
+        if (StrUtil.isBlank(topic)) {
             throw new IllegalArgumentException("Kafka topic config is empty");
         }
 
@@ -67,13 +65,13 @@ public class KafkaSource extends AbstractSource {
         consumerProperties.putIfAbsent(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, true);
         // 自动提交间隔
         consumerProperties.putIfAbsent(ConsumerConfig.AUTO_COMMIT_INTERVAL_MS_CONFIG, 1000);
-        // 配置序列化
+        // 配置默认序列化
         consumerProperties.putIfAbsent(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
         consumerProperties.putIfAbsent(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
 
         this.topics = Arrays.asList(topic.split(","));
         this.interval = context.getConfig().getInt("pollInterval", 50);
-        this.autoCommit = MapUtils.getBooleanValue(consumerProperties,  ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG);
+        this.autoCommit = MapUtil.getBool(consumerProperties, ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, true);
         this.kafkaConsumer = new KafkaConsumer(consumerProperties);
     }
 
@@ -128,12 +126,22 @@ public class KafkaSource extends AbstractSource {
 
                 while (iterator.hasNext()) {
                     ConsumerRecord record = (ConsumerRecord) iterator.next();
+
+                    // record的header统一存放在header key下，用Map保存
+                    Map<String, Object> headers = new LinkedHashMap<>();
+                    if  (record.headers() != null) {
+                        for (Header header : record.headers()) {
+                            headers.put(header.key(), header.value());
+                        }
+                    }
+
                     Message message = MessageBuilder.withPayload(record.value())
                             .setHeader("topic", record.topic())
                             .setHeader("offset", record.offset())
                             .setHeader("partition", record.partition())
                             .setHeader("key", record.key())
                             .setHeader("timestamp", record.timestamp())
+                            .setHeader("header", headers)
                             .build();
 
                     try {

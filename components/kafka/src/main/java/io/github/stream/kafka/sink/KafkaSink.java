@@ -14,18 +14,17 @@
 package io.github.stream.kafka.sink;
 
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
-import org.apache.commons.collections4.MapUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.serialization.StringSerializer;
 
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import io.github.stream.core.Message;
 import io.github.stream.core.configuration.ConfigContext;
 import io.github.stream.core.sink.AbstractSink;
@@ -60,26 +59,38 @@ public class KafkaSink extends AbstractSink<Object> {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void process(List<Message<Object>> messages) {
         for (Message<Object> message : messages) {
-            // MessageHeaders不可变，复制后通过remove提取topic、key、partition，剩余作为自定义header
-            Map<String, Object> headers = new HashMap<>(message.getHeaders());
-            String topic = Objects.toString(headers.remove("topic"), null);
-            Object key = headers.remove("key");
-            Integer partition = MapUtils.getInteger(headers, "partition");
-            headers.remove("partition");
+            Map<String, Object> headers = message.getHeaders();
+
+            // record的topic、key、partition、timestamp从header中提取
+            String topic = MapUtil.getStr(headers, "topic");
+            Object key = headers.get("key");
+            Integer partition = MapUtil.getInt(headers, "partition");
+            Long timestamp = MapUtil.getLong(headers, "timestamp");
+            // 自定义kafka header统一存放在header key下
+            Map<String, Object> kafkaHeaders = (Map<String, Object>) headers.get("header");
+
             Object payload = message.getPayload();
-            if (StringUtils.isBlank(topic)) {
+            if (StrUtil.isBlank(topic)) {
+                log.warn("kafka sink message topic is empty, skip send message: {}", payload);
                 continue;
             }
 
-            send(topic, partition, key, payload, headers);
+            send(topic, partition, timestamp, key, payload, kafkaHeaders);
         }
     }
 
-    public void send(String topic, Integer partition, Object key, Object payload, Map<String, Object> headers) {
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public void send(String topic, Integer partition, Long timestamp, Object key, Object payload,
+                     Map<String, Object> kafkaHeaders) {
+
         ProducerRecord record;
-        if (key == null && partition == null) {
+        if (timestamp != null) {
+            // timestamp不为空，使用带时间戳的构造方法，key、partition允许为空
+            record = new ProducerRecord(topic, partition, timestamp, key, payload);
+        } else if (key == null && partition == null) {
             // key、partition均为空，只指定topic和消息体
             record = new ProducerRecord(topic, payload);
         } else if (key == null) {
@@ -93,14 +104,16 @@ public class KafkaSink extends AbstractSink<Object> {
             record = new ProducerRecord(topic, partition, key, payload);
         }
 
-        // 剩余header作为自定义header写入，byte[]直接使用，其他类型转为UTF-8字节
-        headers.forEach((name, value) -> {
-            if (value != null) {
-                byte[] bytes = value instanceof byte[] ? (byte[]) value
-                        : value.toString().getBytes(StandardCharsets.UTF_8);
-                record.headers().add(name, bytes);
-            }
-        });
+        // header中的自定义头写入record，byte[]直接使用，其他类型转为UTF-8字节
+        if (kafkaHeaders != null) {
+            kafkaHeaders.forEach((name, value) -> {
+                if (value != null) {
+                    byte[] bytes = value instanceof byte[] ? (byte[]) value
+                            : ObjectUtil.toString(value).getBytes(StandardCharsets.UTF_8);
+                    record.headers().add(name, bytes);
+                }
+            });
+        }
 
         kafkaProducer.send(record);
     }

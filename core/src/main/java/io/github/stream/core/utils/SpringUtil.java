@@ -2,7 +2,7 @@ package io.github.stream.core.utils;
 
 import java.util.Map;
 
-import org.apache.commons.lang3.ArrayUtils;
+import cn.hutool.core.util.ArrayUtil;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
@@ -121,7 +121,7 @@ public class SpringUtil implements ApplicationContextAware {
      */
     public static String getActiveProfile() {
         final String[] activeProfiles = getActiveProfiles();
-        return ArrayUtils.isNotEmpty(activeProfiles) ? activeProfiles[0] : null;
+        return ArrayUtil.isNotEmpty(activeProfiles) ? activeProfiles[0] : null;
     }
 
     /**

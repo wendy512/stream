@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import org.apache.commons.lang3.StringUtils;
+import cn.hutool.core.util.StrUtil;
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
 import org.redisson.config.BaseConfig;
@@ -92,10 +92,10 @@ public final class RedissonStateConfigure implements Configurable {
                 break;
         }
 
-        if (StringUtils.isNotBlank(username)) {
+        if (StrUtil.isNotBlank(username)) {
             baseConfig.setUsername(username);
         }
-        if (StringUtils.isNotBlank(password)) {
+        if (StrUtil.isNotBlank(password)) {
             baseConfig.setPassword(password);
         }
         this.client = Redisson.create(config);

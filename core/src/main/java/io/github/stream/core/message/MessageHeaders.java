@@ -13,7 +13,7 @@
 
 package io.github.stream.core.message;
 
-import org.apache.commons.collections4.MapUtils;
+import cn.hutool.core.map.MapUtil;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -84,19 +84,19 @@ public class MessageHeaders implements Map<String, Object>, Serializable {
     }
 
     public String getString(String key) {
-        return MapUtils.getString(headers, key);
+        return MapUtil.getStr(headers, key);
     }
 
     public String getString(String key, String defaultValue) {
-        return MapUtils.getString(headers, key, defaultValue);
+        return MapUtil.getStr(headers, key, defaultValue);
     }
 
     public boolean getBooleanValue(String key) {
-        return MapUtils.getBooleanValue(headers, key);
+        return MapUtil.getBool(headers, key, false);
     }
 
     public boolean getBooleanValue(String key, boolean defaultValue) {
-        return MapUtils.getBooleanValue(headers, key, defaultValue);
+        return MapUtil.getBool(headers, key, defaultValue);
     }
 
     // Delegating Map implementation
